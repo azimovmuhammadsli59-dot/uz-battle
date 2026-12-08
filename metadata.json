@@ -1,0 +1,6 @@
+{
+  "name": "UZ BATTLE GAMES",
+  "description": "Original 3D Battle Royale, Survival va Taktik O'yinlar Platformasi",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

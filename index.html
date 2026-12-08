@@ -1,0 +1,488 @@
+<!doctype html>
+<html lang="uz">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>UZ BATTLE GAMES — 3D Battle Royale va O'yinlar Platformasi</title>
+    <meta name="description" content="Original 3D Battle Royale, Survival va Taktik O'yinlar Platformasi — Barcha yoshdagilar uchun 40 dan ortiq 3D o'yinlar." />
+    <meta property="og:title" content="UZ BATTLE GAMES — 3D Battle Royale Platformasi" />
+    <meta property="og:description" content="Original 3D Battle Royale, Survival va Taktik O'yinlar Platformasi." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/css/style.css" />
+  </head>
+  <body class="bg-obsidian text-slate-100 antialiased">
+    <!-- 1. PRIVATE ACCESS GATE -->
+    <section id="auth-gate" class="auth-gate" aria-label="Maxfiy kirish oynasi">
+      <canvas id="auth-bg-canvas" class="full-canvas" aria-hidden="true"></canvas>
+      <div class="auth-scrim" aria-hidden="true"></div>
+      <div class="auth-panel" id="auth-panel">
+        <div class="auth-lock-wrap" aria-hidden="true">
+          <svg class="auth-lock-svg" viewBox="0 0 64 64" fill="none">
+            <path class="lock-shackle" d="M20 28V20C20 13.3726 25.3726 8 32 8C38.6274 8 44 13.3726 44 20V28" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>
+            <rect x="14" y="28" width="36" height="28" rx="6" fill="rgba(249, 115, 22, 0.14)" stroke="currentColor" stroke-width="3.5"/>
+            <circle cx="32" cy="40" r="3.5" fill="#F97316"/>
+            <path d="M32 43.5V48.5" stroke="#F97316" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+        </div>
+
+        <h1 class="auth-brand">UZ BATTLE GAMES</h1>
+        <p class="auth-prompt">Saytga kirish kodini kiriting</p>
+
+        <form id="auth-form" class="auth-form" autocomplete="off">
+          <div class="code-input-wrap">
+            <input
+              id="access-code-input"
+              type="password"
+              inputmode="numeric"
+              maxlength="12"
+              placeholder="•••••"
+              aria-label="Kirish kodi"
+              autofocus
+            />
+            <button type="button" id="toggle-code-visibility" class="icon-btn" title="Ko'rsatish / Yashirish" aria-label="Kodni ko'rsatish">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+            </button>
+          </div>
+
+          <p id="auth-error" class="auth-error" role="alert" aria-live="polite"></p>
+
+          <div class="keypad" id="auth-keypad" role="group" aria-label="Raqamli klaviatura">
+            <button type="button" class="key-btn" data-key="1">1</button>
+            <button type="button" class="key-btn" data-key="2">2</button>
+            <button type="button" class="key-btn" data-key="3">3</button>
+            <button type="button" class="key-btn" data-key="4">4</button>
+            <button type="button" class="key-btn" data-key="5">5</button>
+            <button type="button" class="key-btn" data-key="6">6</button>
+            <button type="button" class="key-btn" data-key="7">7</button>
+            <button type="button" class="key-btn" data-key="8">8</button>
+            <button type="button" class="key-btn" data-key="9">9</button>
+            <button type="button" class="key-btn key-action" data-action="clear" title="Tozalash">C</button>
+            <button type="button" class="key-btn" data-key="0">0</button>
+            <button type="button" class="key-btn key-action" data-action="back" title="O'chirish">⌫</button>
+          </div>
+
+          <button type="submit" id="auth-submit-btn" class="primary-btn auth-submit">
+            Kirish
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- 2. AGE SELECTION & NAME REGISTRATION -->
+    <section id="onboarding-screen" class="onboarding-screen hidden" aria-label="Yosh va ismni tanlash">
+      <div class="onboarding-bg-glow" aria-hidden="true"></div>
+      <div class="onboarding-container">
+        <div class="onboarding-header">
+          <span class="onboarding-kicker">UZ BATTLE GAMES</span>
+          <h1 id="onboarding-title" class="onboarding-title">Yoshingiz nechida?</h1>
+          <p id="onboarding-subtitle" class="onboarding-subtitle">
+            Yoshingizga mos xavfsiz va qiziqarli 3D o'yinlar to'plamini tanlang
+          </p>
+        </div>
+
+        <!-- Step 2A: Age Cards -->
+        <div id="age-selection-step" class="age-grid">
+          <button type="button" class="age-card age-theme-kids" data-age="3-5">
+            <div class="age-card-visual" id="age-visual-3-5"></div>
+            <div class="age-card-body">
+              <h2 class="age-card-title">3–5 yosh</h2>
+              <p class="age-card-desc">Kichkina qahramonlar, rangli arenalar va quvnoq o'yinchoq sarguzashtlari</p>
+              <span class="age-card-cta">Tanlash</span>
+            </div>
+          </button>
+
+          <button type="button" class="age-card age-theme-juniors" data-age="6-9">
+            <div class="age-card-visual" id="age-visual-6-9"></div>
+            <div class="age-card-body">
+              <h2 class="age-card-title">6–9 yosh</h2>
+              <p class="age-card-desc">Xazinalar oroli, do'stona robotlar va jamoaviy sarguzashtlar</p>
+              <span class="age-card-cta">Tanlash</span>
+            </div>
+          </button>
+
+          <button type="button" class="age-card age-theme-teens" data-age="10-15">
+            <div class="age-card-visual" id="age-visual-10-15"></div>
+            <div class="age-card-body">
+              <h2 class="age-card-title">10–15 yosh</h2>
+              <p class="age-card-desc">Taktik Battle Royale, snayper sinovlari va orol omon qolish janglari</p>
+              <span class="age-card-cta">Tanlash</span>
+            </div>
+          </button>
+
+          <button type="button" class="age-card age-theme-pro" data-age="16-20">
+            <div class="age-card-visual" id="age-visual-16-20"></div>
+            <div class="age-card-body">
+              <h2 class="age-card-title">16–20 yosh</h2>
+              <p class="age-card-desc">Realistik 3D jang maydonlari, dinamik ob-havo va jahon chempionati</p>
+              <span class="age-card-cta">Tanlash</span>
+            </div>
+          </button>
+        </div>
+
+        <!-- Step 2B: Name Input -->
+        <form id="name-registration-step" class="name-step hidden" autocomplete="off">
+          <div class="selected-age-summary" id="selected-age-summary"></div>
+          <label for="player-name-input" class="name-label">Ismingizni kiriting</label>
+          <input
+            id="player-name-input"
+            type="text"
+            maxlength="24"
+            placeholder="Masalan: Jasur"
+            class="name-input"
+          />
+          <p id="name-error" class="auth-error" role="alert"></p>
+          <div class="name-actions">
+            <button type="button" id="back-to-age-btn" class="secondary-btn">Orqaga</button>
+            <button type="submit" class="primary-btn">Davom etish</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- 3. MAIN GAMING PORTAL -->
+    <div id="portal-shell" class="portal-shell hidden">
+      <header class="topbar">
+        <a href="#bosh-sahifa" class="brand-wordmark" data-nav="home">UZ BATTLE GAMES</a>
+
+        <nav class="topnav" aria-label="Asosiy menyu">
+          <button type="button" class="nav-link active" data-nav="home">Bosh sahifa</button>
+          <button type="button" class="nav-link" data-nav="all">Barcha o'yinlar</button>
+          <button type="button" class="nav-link" data-nav="new">Yangi o'yinlar</button>
+          <button type="button" class="nav-link" data-nav="popular">Mashhur o'yinlar</button>
+          <button type="button" class="nav-link" data-nav="favorites">Sevimli o'yinlar</button>
+          <button type="button" class="nav-link" data-nav="maps">Xaritalar</button>
+          <button type="button" class="nav-link" data-nav="profile">Mening profilim</button>
+          <button type="button" class="nav-link" data-nav="settings">Sozlamalar</button>
+        </nav>
+
+        <div class="topbar-actions">
+          <button type="button" id="header-shop-btn" class="coin-action-btn" title="Virtual Do'kon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F97316" stroke-width="2.2">
+              <circle cx="12" cy="12" r="9"/>
+              <path d="M12 7v10M9 10h6"/>
+            </svg>
+            <span id="header-coins" class="tabular-nums">0</span>
+            <span class="coin-word">Do'kon</span>
+          </button>
+          <button type="button" id="mobile-menu-toggle" class="mobile-menu-btn" aria-label="Menyu">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="3" y1="6" x2="21" y2="6"/>
+              <line x1="3" y1="12" x2="21" y2="12"/>
+              <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Mobile Drawer Nav -->
+      <div id="mobile-nav-drawer" class="mobile-nav-drawer hidden">
+        <button type="button" class="nav-link" data-nav="home">Bosh sahifa</button>
+        <button type="button" class="nav-link" data-nav="all">Barcha o'yinlar</button>
+        <button type="button" class="nav-link" data-nav="new">Yangi o'yinlar</button>
+        <button type="button" class="nav-link" data-nav="popular">Mashhur o'yinlar</button>
+        <button type="button" class="nav-link" data-nav="favorites">Sevimli o'yinlar</button>
+        <button type="button" class="nav-link" data-nav="maps">Xaritalar</button>
+        <button type="button" class="nav-link" data-nav="profile">Mening profilim</button>
+        <button type="button" class="nav-link" data-nav="settings">Sozlamalar</button>
+      </div>
+
+      <main id="portal-main" class="portal-main">
+        <!-- HOME / CATALOG VIEW -->
+        <section id="view-games" class="portal-view">
+          <!-- Hero Showcase with Live 3D Background -->
+          <div id="hero-section" class="hero-banner">
+            <img
+              src="/src/assets/images/hero_battle_portal_1796714300601.jpg"
+              alt="UZ BATTLE GAMES 3D jang maydoni"
+              class="hero-fallback-img"
+              referrerpolicy="no-referrer"
+            />
+            <canvas id="hero-3d-canvas" class="hero-3d-canvas" aria-hidden="true"></canvas>
+            <div class="hero-scrim" aria-hidden="true"></div>
+            <div class="hero-content">
+              <p class="hero-meta">
+                <span id="hero-age-label">10–15 yosh</span>
+                <span aria-hidden="true">·</span>
+                <span>40+ Original 3D O'yinlar</span>
+                <span aria-hidden="true">·</span>
+                <span>5 Taktik Xarita</span>
+              </p>
+              <h1 id="hero-welcome" class="hero-title">Xush kelibsiz!</h1>
+              <p class="hero-desc">
+                Original 3D Battle Royale, omon qolish, snayper va jamoaviy jang maydonlarida mahoratingizni sinang. Barcha o'yinlar to'g'ridan-to'g'ri brauzerda ishlaydi.
+              </p>
+              <div class="hero-cta-row">
+                <button type="button" id="hero-quick-play-btn" class="primary-btn">
+                  Tezkor 3D O'yinni Boshlash
+                </button>
+                <button type="button" id="hero-maps-btn" class="secondary-btn">
+                  Xaritalarni Ko'rish
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Search & Filter Bar -->
+          <div class="catalog-toolbar">
+            <div class="toolbar-top">
+              <div class="search-box">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <circle cx="11" cy="11" r="8"/>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                </svg>
+                <input
+                  id="game-search-input"
+                  type="search"
+                  placeholder="O'yin nomini qidiring..."
+                  aria-label="O'yin nomini qidiring"
+                />
+              </div>
+
+              <div class="age-switcher-group" id="catalog-age-tabs" role="tablist" aria-label="Yosh toifalari">
+                <button type="button" class="seg-btn" data-age-filter="mine">Mening yoshim</button>
+                <button type="button" class="seg-btn" data-age-filter="3-5">3–5 yosh</button>
+                <button type="button" class="seg-btn" data-age-filter="6-9">6–9 yosh</button>
+                <button type="button" class="seg-btn" data-age-filter="10-15">10–15 yosh</button>
+                <button type="button" class="seg-btn" data-age-filter="16-20">16–20 yosh</button>
+                <button type="button" class="seg-btn" data-age-filter="all">Hammasi (40)</button>
+              </div>
+            </div>
+
+            <div class="genre-filter-row" id="genre-filter-row" role="tablist" aria-label="Janrlar">
+              <button type="button" class="genre-btn active" data-genre="all">Barcha o'yinlar</button>
+              <button type="button" class="genre-btn" data-genre="Battle Royale">Battle Royale</button>
+              <button type="button" class="genre-btn" data-genre="Survival">Survival</button>
+              <button type="button" class="genre-btn" data-genre="Snayper">Snayper</button>
+              <button type="button" class="genre-btn" data-genre="Jamoaviy jang">Jamoaviy jang</button>
+              <button type="button" class="genre-btn" data-genre="Sarguzasht">Sarguzasht</button>
+              <button type="button" class="genre-btn" data-genre="Arena">Arena</button>
+              <button type="button" class="genre-btn" data-genre="Zombie Survival">Zombie Survival</button>
+            </div>
+          </div>
+
+          <!-- Section Header & Games Grid -->
+          <div class="section-header">
+            <div>
+              <h2 id="catalog-heading" class="section-title">Sizning yosh toifangizdagi o'yinlar</h2>
+              <p id="catalog-count" class="section-meta tabular-nums">10 ta o'yin</p>
+            </div>
+          </div>
+
+          <div id="games-grid" class="games-grid"></div>
+          <div id="games-empty" class="empty-state hidden">
+            <h3>O'yin topilmadi</h3>
+            <p>Qidiruv so'zini yoki filtrlarni o'zgartirib ko'ring.</p>
+            <button type="button" id="reset-filters-btn" class="secondary-btn">Filtrlarni tozalash</button>
+          </div>
+        </section>
+
+        <!-- MAPS VIEW -->
+        <section id="view-maps" class="portal-view hidden">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">Original 3D Jang Xaritalari</h2>
+              <p class="section-meta">Har bir xarita o'ziga xos relyef, ob-havo, binolar va taktika bilan yaratilgan</p>
+            </div>
+          </div>
+          <div id="maps-grid" class="maps-grid"></div>
+        </section>
+
+        <!-- PROFILE & VIRTUAL SHOP VIEW -->
+        <section id="view-profile" class="portal-view hidden">
+          <div id="profile-container"></div>
+        </section>
+
+        <!-- SETTINGS VIEW -->
+        <section id="view-settings" class="portal-view hidden">
+          <div id="settings-container"></div>
+        </section>
+      </main>
+
+      <footer class="portal-footer">
+        <span>UZ BATTLE GAMES</span>
+        <span aria-hidden="true">·</span>
+        <span>Original 3D WebGL O'yin Platformasi</span>
+        <span aria-hidden="true">·</span>
+        <span>Barcha huquqlar himoyalangan</span>
+      </footer>
+    </div>
+
+    <!-- 4. FULLSCREEN 3D GAME STAGE -->
+    <section id="game-stage" class="game-stage hidden" aria-label="3D O'yin maydoni">
+      <div id="game-canvas-host" class="game-canvas-host"></div>
+
+      <!-- Loading & Mission Brief Overlay -->
+      <div id="game-loading-overlay" class="game-overlay">
+        <div class="game-brief-card">
+          <p id="brief-meta" class="brief-meta"></p>
+          <h2 id="brief-title" class="brief-title"></h2>
+          <p id="brief-objective" class="brief-objective"></p>
+          <div class="brief-controls-hint">
+            <span>WASD — Harakat</span>
+            <span>·</span>
+            <span>Sichqoncha — Kamera</span>
+            <span>·</span>
+            <span>Chap tugma — Otish / Harakat</span>
+            <span>·</span>
+            <span>Space — Sakrash</span>
+            <span>·</span>
+            <span>Shift — Yugurish</span>
+            <span>·</span>
+            <span>C — O'tirish</span>
+            <span>·</span>
+            <span>E — Foydalanish / Mashina</span>
+            <span>·</span>
+            <span>R — Qayta o'qlash</span>
+            <span>·</span>
+            <span>Tab — Sumka</span>
+          </div>
+          <div class="brief-actions">
+            <button type="button" id="start-match-btn" class="primary-btn">O'yinni boshlash</button>
+            <button type="button" id="cancel-match-btn" class="secondary-btn">Chiqish</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live In-Game HUD -->
+      <div id="game-hud" class="game-hud hidden">
+        <!-- Top Left: Mission & Timer -->
+        <div class="hud-top-left">
+          <div class="hud-card">
+            <div class="hud-game-name" id="hud-game-name">O'yin</div>
+            <div class="hud-objective" id="hud-objective">Vazifa</div>
+            <div class="hud-stats-line tabular-nums">
+              <span>Vaqt: <strong id="hud-timer">00:00</strong></span>
+              <span aria-hidden="true">·</span>
+              <span>Ball: <strong id="hud-score">0</strong></span>
+              <span aria-hidden="true">·</span>
+              <span id="hud-alive-wrap">Raqiblar: <strong id="hud-alive">0</strong></span>
+            </div>
+          </div>
+          <div id="hud-zone-banner" class="hud-zone-banner hidden"></div>
+        </div>
+
+        <!-- Top Right: Radar Minimap & Action Buttons -->
+        <div class="hud-top-right">
+          <div class="hud-controls-strip">
+            <button type="button" id="hud-camera-btn" class="hud-icon-btn" title="Kamera (V)">TPS/FPS</button>
+            <button type="button" id="hud-emote-btn" class="hud-icon-btn" title="Emote (B)">Emote</button>
+            <button type="button" id="hud-sound-btn" class="hud-icon-btn" title="Ovoz">Ovoz</button>
+            <button type="button" id="hud-fullscreen-btn" class="hud-icon-btn" title="To'liq ekran">Ekran</button>
+            <button type="button" id="hud-restart-btn" class="hud-icon-btn" title="Qayta boshlash">Qayta</button>
+            <button type="button" id="hud-pause-btn" class="hud-icon-btn" title="Pauza (ESC)">Pauza</button>
+            <button type="button" id="hud-exit-btn" class="hud-icon-btn hud-exit" title="Chiqish">Chiqish</button>
+          </div>
+          <canvas id="hud-radar-canvas" class="hud-radar" width="136" height="136" aria-label="Xarita radari"></canvas>
+        </div>
+
+        <!-- Center Crosshair & Hit Marker & Interact Prompt -->
+        <div id="hud-crosshair" class="hud-crosshair" aria-hidden="true">
+          <span class="ch-line ch-top"></span>
+          <span class="ch-line ch-bottom"></span>
+          <span class="ch-line ch-left"></span>
+          <span class="ch-line ch-right"></span>
+          <span class="ch-dot"></span>
+        </div>
+        <div id="hud-hitmarker" class="hud-hitmarker hidden" aria-hidden="true"></div>
+        <div id="hud-interact-prompt" class="hud-interact-prompt hidden"></div>
+        <div id="hud-toast" class="hud-toast hidden"></div>
+
+        <!-- Bottom Center: Health, Armor, Stamina, Weapon & Inventory -->
+        <div class="hud-bottom-bar">
+          <div class="hud-vitals">
+            <div class="vital-row">
+              <span class="vital-label">Jon</span>
+              <div class="vital-track"><div id="hud-hp-fill" class="vital-fill hp-fill"></div></div>
+              <span id="hud-hp-text" class="vital-val tabular-nums">100</span>
+            </div>
+            <div class="vital-row" id="hud-armor-row">
+              <span class="vital-label">Qalqon</span>
+              <div class="vital-track"><div id="hud-armor-fill" class="vital-fill armor-fill"></div></div>
+              <span id="hud-armor-text" class="vital-val tabular-nums">50</span>
+            </div>
+            <div class="vital-row">
+              <span class="vital-label">Quvvat</span>
+              <div class="vital-track"><div id="hud-stamina-fill" class="vital-fill stamina-fill"></div></div>
+              <span id="hud-stamina-text" class="vital-val tabular-nums">100</span>
+            </div>
+          </div>
+
+          <div class="hud-weapon-box">
+            <div class="weapon-name" id="hud-weapon-name">Qoplon-AR</div>
+            <div class="weapon-ammo tabular-nums" id="hud-weapon-ammo">30 / 120</div>
+            <div class="weapon-actions">
+              <button type="button" id="hud-inventory-btn" class="hud-small-btn">Sumka (Tab)</button>
+              <button type="button" id="hud-reload-btn" class="hud-small-btn">O'qlash (R)</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mobile Touch Controls Overlay -->
+        <div id="mobile-touch-controls" class="mobile-touch-controls hidden">
+          <div id="touch-joystick-zone" class="touch-joystick-zone">
+            <div class="joystick-base">
+              <div id="joystick-knob" class="joystick-knob"></div>
+            </div>
+          </div>
+          <div id="touch-look-zone" class="touch-look-zone"></div>
+          <div class="touch-buttons-pad">
+            <button type="button" id="touch-fire-btn" class="touch-btn touch-fire">OTISH</button>
+            <button type="button" id="touch-jump-btn" class="touch-btn">Sakrash</button>
+            <button type="button" id="touch-sprint-btn" class="touch-btn">Yugurish</button>
+            <button type="button" id="touch-crouch-btn" class="touch-btn">O'tirish</button>
+            <button type="button" id="touch-interact-btn" class="touch-btn">Olish</button>
+            <button type="button" id="touch-reload-btn" class="touch-btn">O'qlash</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Inventory Modal (Tab) -->
+      <div id="inventory-modal" class="game-overlay hidden">
+        <div class="inventory-card">
+          <div class="modal-head">
+            <h3>Sumka va Jihozlar</h3>
+            <button type="button" id="close-inventory-btn" class="secondary-btn">Yopish (Tab)</button>
+          </div>
+          <div id="inventory-grid" class="inventory-grid"></div>
+        </div>
+      </div>
+
+      <!-- Pause Modal (ESC) -->
+      <div id="pause-modal" class="game-overlay hidden">
+        <div class="game-brief-card">
+          <h2 class="brief-title">O'yin to'xtatildi</h2>
+          <p class="brief-objective">Davom etish yoki o'yinni qayta boshlashni tanlang.</p>
+          <div class="brief-actions">
+            <button type="button" id="resume-match-btn" class="primary-btn">Davom ettirish</button>
+            <button type="button" id="pause-restart-btn" class="secondary-btn">Qayta boshlash</button>
+            <button type="button" id="pause-exit-btn" class="secondary-btn">Bosh sahifaga chiqish</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Victory / Defeat Result Modal -->
+      <div id="result-modal" class="game-overlay hidden">
+        <div class="game-brief-card result-card">
+          <p id="result-kicker" class="brief-meta"></p>
+          <h2 id="result-title" class="brief-title"></h2>
+          <p id="result-desc" class="brief-objective"></p>
+          <div class="result-stats" id="result-stats"></div>
+          <div class="brief-actions">
+            <button type="button" id="result-replay-btn" class="primary-btn">Yana o'ynash</button>
+            <button type="button" id="result-spectate-btn" class="secondary-btn hidden">Kuzatish rejimi</button>
+            <button type="button" id="result-exit-btn" class="secondary-btn">Platformaga qaytish</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <script type="module" src="/js/main.js"></script>
+  </body>
+</html>
